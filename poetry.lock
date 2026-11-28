@@ -2143,6 +2143,9 @@ description = "An (a)sync e621 API wrapper for Python."
 optional = false
 python-versions = ">=3.7,<4.0"
 groups = ["main"]
+files = [
+    ,
+]
 develop = false
 
 [package.dependencies]
@@ -2157,7 +2160,7 @@ sphinxcontrib-napoleon = {version = "^0.7", extras = ["docs"]}
 type = "git"
 url = "https://github.com/Deer-Spangle/Yippi.git"
 reference = "master"
-resolved_reference = "5f14dfad20fb777d1585f40eca007c2745719b1a"
+resolved_reference = "a976aa630e5dc0dd32b5d5c22f50bc320999492f"
 
 [metadata]
 lock-version = "2.1"
