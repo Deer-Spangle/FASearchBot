@@ -24,17 +24,17 @@ class E621Post(Sendable):
 
     @property
     def download_file_ext(self) -> str:
-        return self.post.file["ext"].lower()
+        return self.post.file_meta["ext"].lower()
 
     async def download_file_size(self) -> int:
-        return self.post.file["size"]
+        return self.post.file_meta["size"]
 
     @property
     def preview_image_url(self) -> str:
         if self.download_file_ext == "swf":
-            return self.post.preview["url"]
+            return self.post.preview["jpg"]
         if self.download_file_ext == "webm":
-            return self.post.sample["url"]
+            return self.post.sample["jpg"]
         return self.download_url
 
     @property
@@ -51,8 +51,8 @@ class E621Post(Sendable):
     @property
     def thumbnail_url(self) -> str:
         if self.download_file_ext == "swf":
-            return self.post.preview["url"]
-        return self.post.sample["url"]
+            return self.post.preview["jpg"]
+        return self.post.sample["jpg"]
 
     @property
     def link(self) -> str:

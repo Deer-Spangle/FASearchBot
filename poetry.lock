@@ -2143,20 +2143,23 @@ description = "An (a)sync e621 API wrapper for Python."
 optional = false
 python-versions = ">=3.7,<4.0"
 groups = ["main"]
-files = [
-    {file = "yippi-0.2.0.1-py3-none-any.whl", hash = "sha256:92947d1224ae8b008567e95e0749334ebd6029fd58dd1cf91cfb5c5856782a88"},
-    {file = "yippi-0.2.0.1.tar.gz", hash = "sha256:c82cf67f3cce5146c5ac6b292e6ffac11d502230ea68fb513f847502150c6615"},
-]
+develop = false
 
 [package.dependencies]
-aiohttp = ">=3.6.2,<4.0.0"
-pyrate-limiter = ">=2.3.4,<3.0.0"
-requests = ">=2.23.0,<3.0.0"
-Sphinx = {version = ">=4.0.2,<5.0.0", extras = ["docs"]}
-sphinx-rtd-theme = {version = ">=0.5.2,<0.6.0", extras = ["docs"]}
-sphinxcontrib-napoleon = {version = ">=0.7,<0.8", extras = ["docs"]}
+aiohttp = "^3.6.2"
+pyrate-limiter = "^2.3.4"
+requests = "^2.23.0"
+Sphinx = {version = "^4.0.2", extras = ["docs"]}
+sphinx-rtd-theme = {version = "^0.5.2", extras = ["docs"]}
+sphinxcontrib-napoleon = {version = "^0.7", extras = ["docs"]}
+
+[package.source]
+type = "git"
+url = "https://github.com/Deer-Spangle/Yippi.git"
+reference = "master"
+resolved_reference = "5f14dfad20fb777d1585f40eca007c2745719b1a"
 
 [metadata]
 lock-version = "2.1"
 python-versions = "^3.10"
-content-hash = "eb2413320ba3404860dc00b10208516702fd7fb344dbf400b6866c804e9359be"
+content-hash = "311ac3c23149d98c016e9c5b4925b766fa4362c83ee4e032c122db5eb44119e3"
