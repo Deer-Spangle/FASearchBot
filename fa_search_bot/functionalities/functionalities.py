@@ -5,6 +5,8 @@ from abc import ABC, abstractmethod
 from contextlib import asynccontextmanager, contextmanager
 from typing import TYPE_CHECKING, Generator
 
+from fa_search_bot.sites.furaffinity.fa_export_api import FAExportMalformedResponse
+
 import telethon
 from prometheus_client import Counter
 from telethon.events import StopPropagation
@@ -44,6 +46,10 @@ async def in_progress_msg(event: NewMessage.Event, text: Optional[str]) -> Async
         yield
     except StopPropagation as e:
         raise e
+    except FAExportMalformedResponse as e:
+        logger.error("Command failed due to malformed response from FAExport API", exc_info=e)
+        await event.reply("Command failed. FurAffinity API does not seem to be working.")
+        raise StopPropagation
     except telethon.errors.rpcerrorlist.FloodWaitError as e:
         logger.error("Command failed due to flood wait error", exc_info=e)
         wait_str = format_seconds_as_duration(e.seconds)

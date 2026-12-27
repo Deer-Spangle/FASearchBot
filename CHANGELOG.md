@@ -9,6 +9,11 @@ Changelog for FASearchBot, should include entries for these types of changes:
 - `Fixed` for any bug fixes.
 - `Security` in case of vulnerabilities. Format inspired by https://keepachangelog.com/en/1.0.0/
 
+## [1.16.4] - 2026-12-27
+
+### Changed
+- Clarifying error messages when receiving invalid responses from FAExport API
+
 ## [1.16.3] - 2026-12-27
 
 ### Changed

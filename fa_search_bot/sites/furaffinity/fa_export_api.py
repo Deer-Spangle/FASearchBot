@@ -4,7 +4,8 @@ import asyncio
 import datetime
 import enum
 import logging
-from typing import TYPE_CHECKING
+from contextlib import contextmanager
+from typing import TYPE_CHECKING, Generator
 
 import aiohttp
 from prometheus_client import Counter, Enum, Gauge, Histogram
@@ -53,6 +54,18 @@ class PageNotFound(APIException):
 
 class CloudflareError(APIException):
     pass
+
+
+class FAExportMalformedResponse(APIException):
+    pass
+
+
+@contextmanager
+def try_unpack_api_obj() -> Generator[None, None, None]:
+    try:
+        yield
+    except KeyError as e:
+        raise FAExportMalformedResponse() from e
 
 
 class Endpoint(enum.Enum):
@@ -136,8 +149,8 @@ class FAExportAPI:
         sub_resp = await self._api_request_with_retry(f"submission/{submission_id}.json", Endpoint.SUBMISSION)
         # If API returns fine
         if sub_resp.status == 200:
-            submission = FASubmission.from_full_dict(await sub_resp.json())
-            return submission
+            with try_unpack_api_obj():
+                return FASubmission.from_full_dict(await sub_resp.json())
         else:
             raise PageNotFound(f"Submission not found with ID: {submission_id}")
 
@@ -155,7 +168,8 @@ class FAExportAPI:
             data = await resp.json()
             submissions = []
             for submission_data in data:
-                submissions.append(FASubmission.from_short_dict(submission_data))
+                with try_unpack_api_obj():
+                    submissions.append(FASubmission.from_short_dict(submission_data))
             return submissions
         else:
             logger.warning("User gallery not found with name: %s", user)
@@ -173,7 +187,8 @@ class FAExportAPI:
             data = await resp.json()
             submissions = []
             for submission_data in data:
-                submissions.append(FASubmission.from_short_fav_dict(submission_data))
+                with try_unpack_api_obj():
+                    submissions.append(FASubmission.from_short_fav_dict(submission_data))
             return submissions
         else:
             logger.warning("User favourites not found with name: %s", user)
@@ -187,7 +202,8 @@ class FAExportAPI:
         data = await resp.json()
         submissions = []
         for submission_data in data:
-            submissions.append(FASubmission.from_short_dict(submission_data))
+            with try_unpack_api_obj():
+                submissions.append(FASubmission.from_short_dict(submission_data))
         return submissions
 
     async def get_browse_page(self, page: int = 1) -> List[FASubmissionShort]:
@@ -196,7 +212,8 @@ class FAExportAPI:
         data = await resp.json()
         submissions = []
         for submission_data in data:
-            submissions.append(FASubmission.from_short_dict(submission_data))
+            with try_unpack_api_obj():
+                submissions.append(FASubmission.from_short_dict(submission_data))
         if submissions:
             site_latest_id.set(submissions[0].submission_id)
         return submissions
@@ -205,7 +222,8 @@ class FAExportAPI:
         logger.debug("Getting home page")
         resp = await self._api_request_with_retry("home.json", Endpoint.HOME)
         data = await resp.json()
-        home_page = FAHomePage.from_dict(data)
+        with try_unpack_api_obj():
+            home_page = FAHomePage.from_dict(data)
         submissions = home_page.all_submissions()
         if submissions:
             latest_sub = max(submissions, key=lambda sub: int(sub.submission_id))
@@ -221,7 +239,8 @@ class FAExportAPI:
                 break
             resp = await self._api_request(path, Endpoint.STATUS)
         data = await resp.json()
-        return FAStatus.from_dict(data)
+        with try_unpack_api_obj():
+            return FAStatus.from_dict(data)
 
     async def close(self) -> None:
         await self.session.close()
