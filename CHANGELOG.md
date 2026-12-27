@@ -9,6 +9,16 @@ Changelog for FASearchBot, should include entries for these types of changes:
 - `Fixed` for any bug fixes.
 - `Security` in case of vulnerabilities. Format inspired by https://keepachangelog.com/en/1.0.0/
 
+## [1.16.3] - 2026-12-27
+
+### Changed
+- Clarifying error messages when receiving flood wait from Telegram
+
+## [1.16.2] - 2026-11-28
+
+### Fixed
+- Updated Yippi to handle new e621 API format
+
 ## [1.16.1] - 2025-10-02
 
 ### Fixed

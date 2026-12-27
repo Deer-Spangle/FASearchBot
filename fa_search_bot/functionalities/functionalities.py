@@ -5,6 +5,7 @@ from abc import ABC, abstractmethod
 from contextlib import asynccontextmanager, contextmanager
 from typing import TYPE_CHECKING, Generator
 
+import telethon
 from prometheus_client import Counter
 from telethon.events import StopPropagation
 
@@ -20,6 +21,19 @@ usage_counter = Counter("fasearchbot_usage_total", "Total usage of bot features"
 logger = logging.getLogger(__name__)
 
 
+def format_seconds_as_duration(seconds: int) -> str:
+    wait_hours, remainder = divmod(seconds, 3600)
+    wait_mins, wait_secs = divmod(remainder, 60)
+    if wait_hours > 0:
+        wait_str = f"{int(wait_hours)}h {int(wait_mins)}m {int(wait_secs)}s"
+    elif wait_mins > 0:
+        wait_str = f"{int(wait_mins)}m {int(wait_secs)}s"
+    else:
+        wait_str = f"{int(wait_secs)} seconds"
+    return wait_str
+
+
+
 @asynccontextmanager
 async def in_progress_msg(event: NewMessage.Event, text: Optional[str]) -> AsyncIterator[None]:
     if text is None:
@@ -30,6 +44,11 @@ async def in_progress_msg(event: NewMessage.Event, text: Optional[str]) -> Async
         yield
     except StopPropagation as e:
         raise e
+    except telethon.errors.rpcerrorlist.FloodWaitError as e:
+        logger.error("Command failed due to flood wait error", exc_info=e)
+        wait_str = format_seconds_as_duration(e.seconds)
+        await event.reply(f"Command failed. Telegram has blocked media sending due to flood wait, for {wait_str}")
+        raise StopPropagation
     except Exception as e:
         logger.error("Unhandled exception in functionality handler", exc_info=e)
         await event.reply("Command failed. Sorry, I tried but failed to process this.")
