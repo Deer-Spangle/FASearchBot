@@ -9,6 +9,11 @@ Changelog for FASearchBot, should include entries for these types of changes:
 - `Fixed` for any bug fixes.
 - `Security` in case of vulnerabilities. Format inspired by https://keepachangelog.com/en/1.0.0/
 
+## [1.16.5] - 2026-12-30
+
+### Fixed
+- Fixing a potential deadlock where missing file parts when sending mean that the Sender requests refreshed data from the data fetchers, but they have locked up waiting for space in the active data queue.
+
 ## [1.16.4] - 2026-12-27
 
 ### Changed
