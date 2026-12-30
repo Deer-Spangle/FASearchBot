@@ -3,7 +3,7 @@ from __future__ import annotations
 import dataclasses
 import logging
 from asyncio import Lock, QueueEmpty, Event
-from typing import Optional, Dict, Union
+from typing import Optional, Union
 
 from telethon.tl.types import TypeInputPeer
 
@@ -78,8 +78,8 @@ class WaitPool:
 
     def __init__(self, max_ready_for_upload: int = DEFAULT_MAX_READY_FOR_UPLOAD, fetch_refresh_limit: int = 100) -> None:
         self.max_ready_for_upload = max_ready_for_upload
-        self.submission_state: Dict[SubmissionID, SubmissionCheckState] = {}
-        self.active_states: Dict[SubmissionID, SubmissionCheckState] = {}
+        self.submission_state: dict[SubmissionID, SubmissionCheckState] = {}
+        self.active_states: dict[SubmissionID, SubmissionCheckState] = {}
         self.fetch_data_queue: FetchQueue = FetchQueue(fetch_refresh_limit)
         self._lock = Lock()
         self._media_uploading_event = Event()
@@ -104,8 +104,9 @@ class WaitPool:
     ) -> None:
         # Provide backpressure on data fetcher, to avoid it running ahead of downstream processing
         # But only if that submission is not being actively handled somewhere
+        # Only wait while the refresh queue is empty, because if it has stuff in it, we need to be able to process that.
         if sub_id not in self.active_states:
-            while self.size_active() > self.max_ready_for_upload:
+            while self.size_active() > self.max_ready_for_upload and self.qsize_fetch_refresh() == 0:
                 logger.debug("Waiting for media uploads to get below submission count limit")
                 await self._media_uploading_event.wait()
         async with self._lock:
@@ -127,6 +128,9 @@ class WaitPool:
             # Don't remove from active states, that would risk a deadlock
             # Re-queue for data fetch refresh
             await self.fetch_data_queue.put_refresh(sub_id)
+            # Mark the media upload event, such that data fetcher can continue
+            self._media_uploading_event.set()
+            self._media_uploading_event.clear()
 
     def states_ready_for_media_download(self) -> list[SubmissionCheckState]:
         return [s for s in self.active_states.values() if s.is_ready_for_media_download()]
